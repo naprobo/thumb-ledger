@@ -1,6 +1,4 @@
-"""
-用户相关模型：User、PasswordResetToken
-"""
+"""User-related models: User and PasswordResetToken."""
 import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING, List, Optional
@@ -21,7 +19,7 @@ if TYPE_CHECKING:
 
 
 class User(Base):
-    """用户账户表"""
+    """User account table."""
 
     __tablename__ = "users"
 
@@ -137,7 +135,7 @@ class User(Base):
 
 
 class PasswordResetToken(Base):
-    """密码重置令牌表"""
+    """Password reset token table."""
 
     __tablename__ = "password_reset_tokens"
 

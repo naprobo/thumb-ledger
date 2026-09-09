@@ -20,7 +20,7 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 5173,
     proxy: {
-      // 开发环境：将 /api 请求代理到 FastAPI 后端
+      // Development proxy for FastAPI API calls.
       '/api': {
         target: 'http://backend:8000',
         changeOrigin: true,

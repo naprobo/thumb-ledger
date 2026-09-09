@@ -1,9 +1,9 @@
-# Feature: mobile-bookkeeping-app, Property 12: 非数字金额被拒绝
+# Feature: mobile-bookkeeping-app, Property 12: non-numeric amounts are rejected.
 """
-属性测试：Property 12 — 非数字金额被拒绝
+Property test: Property 12, non-numeric amounts are rejected.
 
-对于任何提交了非数字或非整数金额的交易创建请求，
-Transaction_Service 应返回 422 Unprocessable Entity 错误。
+For any transaction creation request that submits a non-numeric or non-integer
+amount, Transaction_Service should return a 422 Unprocessable Entity error.
 
 Validates: Requirements 8.3
 """
@@ -19,24 +19,24 @@ from pydantic import ConfigDict
 
 
 # ---------------------------------------------------------------------------
-# Pydantic Schema（简化版，模拟实际 Transaction 创建时的验证逻辑）
-# 在完整路由实现前，此 Schema 用于验证金额字段约束的正确性。
+# Simplified Pydantic schema that mirrors transaction amount validation.
+# This exists to validate amount constraints independently from full routes.
 # ---------------------------------------------------------------------------
 
 class TransactionCreateSchema(BaseModel):
     """
-    交易创建请求体的最小验证 Schema，专注于金额字段约束。
+    Minimal transaction creation schema focused on amount constraints.
 
-    使用 strict 模式：
-    - 不接受浮点数（如 1.0）自动转换为整数
-    - 不接受布尔值（bool 是 int 的子类，但语义上不合法）
-    - 不接受非数字字符串
+    Strict mode rejects:
+    - floats such as 1.0 being coerced to integers
+    - booleans, even though bool is an int subclass in Python
+    - non-numeric strings
     """
 
     model_config = ConfigDict(strict=True)
 
     ledger_id: uuid.UUID
-    amount: int  # strict 模式下：仅接受真正的 int 类型
+    amount: int  # Strict mode only accepts real int values.
     currency_code: str
     transaction_date: date
 
@@ -44,9 +44,9 @@ class TransactionCreateSchema(BaseModel):
     @classmethod
     def amount_must_be_positive_integer(cls, v: Any) -> int:
         """
-        金额字段约束：
-        - strict 模式已拒绝非 int 类型（float、str、bool）
-        - 此处额外验证必须为正数（> 0）
+        Amount field constraints:
+        - strict mode already rejects non-int values such as float, str, and bool
+        - this validator additionally requires a positive value
         """
         if v <= 0:
             raise ValueError("amount must be a positive integer")
@@ -54,7 +54,7 @@ class TransactionCreateSchema(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# 正例：有效整数金额应被接受
+# Positive case: valid integer amounts should be accepted.
 # ---------------------------------------------------------------------------
 
 @given(amount=st.integers(min_value=1, max_value=10_000_000_000))
@@ -63,7 +63,7 @@ def test_valid_integer_amount_accepted(amount: int) -> None:
     """
     **Validates: Requirements 8.3**
 
-    对于任意正整数金额，Schema 应接受该值而不抛出异常。
+    For any positive integer amount, the schema should accept the value.
     """
     schema = TransactionCreateSchema(
         ledger_id=uuid.uuid4(),
@@ -75,7 +75,7 @@ def test_valid_integer_amount_accepted(amount: int) -> None:
 
 
 # ---------------------------------------------------------------------------
-# 反例：零或负整数应被拒绝
+# Negative case: zero or negative integers should be rejected.
 # ---------------------------------------------------------------------------
 
 @given(amount=st.integers(max_value=0))
@@ -84,7 +84,7 @@ def test_zero_or_negative_amount_rejected(amount: int) -> None:
     """
     **Validates: Requirements 8.3**
 
-    对于零或负整数金额，Schema 应抛出 ValidationError。
+    For zero or negative integer amounts, the schema should raise ValidationError.
     """
     with pytest.raises(ValidationError):
         TransactionCreateSchema(
@@ -96,13 +96,13 @@ def test_zero_or_negative_amount_rejected(amount: int) -> None:
 
 
 # ---------------------------------------------------------------------------
-# 反例：非数字字符串应被拒绝
+# Negative case: non-numeric strings should be rejected.
 # ---------------------------------------------------------------------------
 
 @given(
     amount=st.text(
         alphabet=st.characters(
-            blacklist_categories=("Nd",),  # 排除 Unicode 数字字符
+            blacklist_categories=("Nd",),  # Exclude Unicode digit characters.
             blacklist_characters="0123456789",
         ),
         min_size=1,
@@ -114,7 +114,7 @@ def test_non_numeric_string_amount_rejected(amount: str) -> None:
     """
     **Validates: Requirements 8.3**
 
-    对于任意非数字字符串金额，Schema 应抛出 ValidationError。
+    For any non-numeric string amount, the schema should raise ValidationError.
     """
     with pytest.raises(ValidationError):
         TransactionCreateSchema(
@@ -126,7 +126,7 @@ def test_non_numeric_string_amount_rejected(amount: str) -> None:
 
 
 # ---------------------------------------------------------------------------
-# 反例：浮点数应被拒绝（不是整数类型）
+# Negative case: floats should be rejected because they are not integers.
 # ---------------------------------------------------------------------------
 
 @given(
@@ -142,8 +142,8 @@ def test_float_amount_rejected(amount: float) -> None:
     """
     **Validates: Requirements 8.3**
 
-    对于任意浮点数金额（包括 1.0 这种整数浮点数），Schema 应抛出 ValidationError。
-    浮点数即使值是整数（如 100.0），也不被接受，因为类型严格匹配整数。
+    For any float amount, including integer-valued floats such as 1.0, the
+    schema should raise ValidationError because the type must be an integer.
     """
     with pytest.raises(ValidationError):
         TransactionCreateSchema(
@@ -155,7 +155,7 @@ def test_float_amount_rejected(amount: float) -> None:
 
 
 # ---------------------------------------------------------------------------
-# 反例：布尔值应被拒绝（bool 是 int 的子类，但语义上不合法）
+# Negative case: booleans should be rejected even though bool subclasses int.
 # ---------------------------------------------------------------------------
 
 @given(amount=st.booleans())
@@ -164,8 +164,8 @@ def test_boolean_amount_rejected(amount: bool) -> None:
     """
     **Validates: Requirements 8.3**
 
-    对于布尔值金额（True/False），Schema 应抛出 ValidationError。
-    虽然 Python 中 bool 是 int 的子类，但金额字段不应接受布尔值。
+    For boolean amounts, the schema should raise ValidationError because amount
+    fields should not accept boolean values.
     """
     with pytest.raises(ValidationError):
         TransactionCreateSchema(
@@ -177,14 +177,14 @@ def test_boolean_amount_rejected(amount: bool) -> None:
 
 
 # ---------------------------------------------------------------------------
-# 反例：None 应被拒绝
+# Negative case: None should be rejected.
 # ---------------------------------------------------------------------------
 
 def test_none_amount_rejected() -> None:
     """
     **Validates: Requirements 8.3**
 
-    对于 None 金额，Schema 应抛出 ValidationError（amount 字段为必填项）。
+    For a None amount, the schema should raise ValidationError because amount is required.
     """
     with pytest.raises(ValidationError):
         TransactionCreateSchema(

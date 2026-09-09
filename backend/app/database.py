@@ -1,8 +1,8 @@
 """
-数据库连接模块
-- 创建 async engine（asyncpg 驱动）
-- 提供 AsyncSession 工厂
-- 提供 get_db FastAPI 依赖项
+Database connection helpers.
+
+This module creates the async engine, exposes the AsyncSession factory, and
+provides the FastAPI database dependency.
 """
 from collections.abc import AsyncGenerator
 
@@ -12,10 +12,10 @@ from app.config import get_settings
 
 
 def _build_async_engine():
-    """构建 AsyncEngine（延迟创建，避免在 import 时读取配置）"""
+    """Build the AsyncEngine lazily so settings are read only when needed."""
     settings = get_settings()
     database_url = settings.database_url
-    # 确保使用 asyncpg 驱动
+    # Ensure asyncpg is used for runtime database access.
     if database_url.startswith("postgresql://"):
         database_url = database_url.replace("postgresql://", "postgresql+asyncpg://", 1)
     elif database_url.startswith("postgresql+psycopg2://"):
@@ -29,13 +29,13 @@ def _build_async_engine():
     )
 
 
-# 模块级 engine 和 session factory（延迟初始化）
+# Module-level engine and session factory, both initialized lazily.
 _engine = None
 _async_session_factory = None
 
 
 def get_engine():
-    """获取（或初始化）AsyncEngine 单例"""
+    """Return the AsyncEngine singleton, initializing it if needed."""
     global _engine
     if _engine is None:
         _engine = _build_async_engine()
@@ -43,7 +43,7 @@ def get_engine():
 
 
 def get_session_factory() -> async_sessionmaker[AsyncSession]:
-    """获取（或初始化）AsyncSession 工厂单例"""
+    """Return the AsyncSession factory singleton, initializing it if needed."""
     global _async_session_factory
     if _async_session_factory is None:
         _async_session_factory = async_sessionmaker(
@@ -58,9 +58,9 @@ def get_session_factory() -> async_sessionmaker[AsyncSession]:
 
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
     """
-    FastAPI 依赖项：提供数据库 session。
+    FastAPI dependency that provides a database session.
 
-    用法示例：
+    Example:
         @router.get("/items")
         async def list_items(db: AsyncSession = Depends(get_db)):
             ...

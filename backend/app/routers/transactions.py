@@ -1,6 +1,4 @@
-"""
-交易核心流程 API 路由
-"""
+"""Transaction core-flow API routes."""
 import uuid
 from datetime import date
 

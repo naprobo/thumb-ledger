@@ -1,6 +1,4 @@
-"""
-交易相关模型：Transaction、TransactionItem、TransactionSubject、TransactionImage
-"""
+"""Transaction-related models."""
 import uuid
 from datetime import date, datetime
 from typing import TYPE_CHECKING, List, Optional
@@ -18,7 +16,7 @@ if TYPE_CHECKING:
 
 
 class Transaction(Base):
-    """交易记录表"""
+    """Transaction record table."""
 
     __tablename__ = "transactions"
 
@@ -40,7 +38,7 @@ class Transaction(Base):
         String(20),
         nullable=True,
     )
-    # 金额：最小货币单位（整数），避免浮点精度问题
+    # Amount in the smallest currency unit to avoid floating-point errors.
     amount: Mapped[int] = mapped_column(
         BigInteger,
         nullable=False,
@@ -126,7 +124,7 @@ class Transaction(Base):
 
 
 class TransactionItem(Base):
-    """交易商品明细表（Entry_Mode=item 时使用）"""
+    """Transaction item detail table, used when Entry_Mode is item."""
 
     __tablename__ = "transaction_items"
 
@@ -181,7 +179,7 @@ class TransactionItem(Base):
 
 
 class TransactionSubject(Base):
-    """交易与花费对象多对多关联表"""
+    """Many-to-many association between transactions and spending subjects."""
 
     __tablename__ = "transaction_subjects"
     __table_args__ = (
@@ -213,7 +211,7 @@ class TransactionSubject(Base):
 
 
 class TransactionImage(Base):
-    """交易图片附件表"""
+    """Transaction image attachment table."""
 
     __tablename__ = "transaction_images"
 

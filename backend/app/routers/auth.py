@@ -1,6 +1,4 @@
-"""
-认证 API 路由
-"""
+"""Authentication API routes."""
 import hashlib
 import logging
 import secrets

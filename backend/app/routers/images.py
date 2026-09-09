@@ -1,6 +1,4 @@
-"""
-交易图片附件 API 路由
-"""
+"""Transaction image attachment API routes."""
 import uuid
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status

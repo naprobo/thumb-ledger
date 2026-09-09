@@ -80,7 +80,7 @@ export const useAuthStore = defineStore('auth', () => {
     clearAuth()
   }
 
-  // 初始化时尝试恢复用户信息
+  // Try to restore the current user during app initialization.
   if (token.value) {
     fetchCurrentUser()
   }

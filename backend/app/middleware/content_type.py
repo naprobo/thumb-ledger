@@ -1,6 +1,4 @@
-"""
-请求 Content-Type 校验中间件。
-"""
+"""Request Content-Type validation middleware."""
 from fastapi import Request, status
 from fastapi.responses import JSONResponse
 

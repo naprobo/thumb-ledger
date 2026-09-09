@@ -1,4 +1,4 @@
-// Vitest 测试环境初始化
+// Vitest test environment setup.
 import { config } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { createPinia, setActivePinia } from 'pinia'
@@ -16,7 +16,7 @@ if (!globalThis.ResizeObserver) {
   globalThis.ResizeObserver = TestResizeObserver
 }
 
-// 全局配置 i18n
+// Global i18n setup.
 const i18n = createI18n({
   legacy: false,
   locale: 'zh-CN',
@@ -26,7 +26,7 @@ const i18n = createI18n({
 
 config.global.plugins = [i18n, createAppVuetify()]
 
-// 每个测试前重置 Pinia
+// Reset Pinia before each test.
 beforeEach(() => {
   setActivePinia(createPinia())
 })

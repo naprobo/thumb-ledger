@@ -1,6 +1,4 @@
-"""
-站内通知模型：Notification
-"""
+"""In-app notification model."""
 import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, Dict, Optional
@@ -15,7 +13,7 @@ if TYPE_CHECKING:
 
 
 class Notification(Base):
-    """用户可见的应用内通知状态。"""
+    """User-visible in-app notification state."""
 
     __tablename__ = "notifications"
 
