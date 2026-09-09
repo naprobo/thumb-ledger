@@ -1,6 +1,4 @@
-"""
-账本管理 API 路由
-"""
+"""Ledger management API routes."""
 import uuid
 from datetime import date
 

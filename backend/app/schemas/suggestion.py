@@ -1,6 +1,4 @@
-"""
-用户建议相关 Schema
-"""
+"""User suggestion-related schemas."""
 import uuid
 from datetime import datetime
 from typing import Literal

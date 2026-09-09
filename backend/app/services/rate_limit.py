@@ -1,7 +1,8 @@
 """
-认证相关精确限流工具。
+Precise rate-limiting helpers for authentication flows.
 
-MVP 使用进程内滑动窗口计数；后续多副本部署时应替换为 Redis 后端。
+The MVP uses an in-process sliding window counter. Replace it with a Redis
+backend before running multiple application replicas.
 """
 from collections import defaultdict, deque
 from dataclasses import dataclass, field

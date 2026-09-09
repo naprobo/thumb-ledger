@@ -1,6 +1,7 @@
 """
-Alembic 环境配置
-从 DATABASE_URL 环境变量读取数据库连接信息
+Alembic environment configuration.
+
+The database connection is read from the DATABASE_URL environment variable.
 """
 import os
 import sys
@@ -10,12 +11,12 @@ from pathlib import Path
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
-# 将 backend/ 目录加入 sys.path，确保 app 包可被找到
+# Add backend/ to sys.path so the app package can be imported.
 _backend_dir = Path(__file__).resolve().parent.parent
 if str(_backend_dir) not in sys.path:
     sys.path.insert(0, str(_backend_dir))
 
-# 导入所有模型，确保 Base.metadata 包含所有表
+# Import all models so Base.metadata contains every table.
 from app.models import Base  # noqa: E402
 from app.models import (  # noqa: E402, F401
     User,
@@ -35,40 +36,40 @@ from app.models import (  # noqa: E402, F401
     AuditLog,
 )
 
-# Alembic Config 对象
+# Alembic Config object.
 config = context.config
 
-# 从 alembic.ini 配置日志
+# Configure logging from alembic.ini.
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-# 从环境变量读取 DATABASE_URL
-# asyncpg 驱动不支持同步迁移，改用 psycopg2（同步驱动）
+# Read DATABASE_URL from the environment.
+# asyncpg does not support sync migrations, so use psycopg2 here.
 database_url = os.environ.get("DATABASE_URL", "")
 
-# asyncpg URL 转换为 psycopg2 同步 URL（Alembic 在同步模式运行）
+# Convert asyncpg URLs to psycopg2 URLs for Alembic sync mode.
 if database_url.startswith("postgresql+asyncpg://"):
     database_url = database_url.replace("postgresql+asyncpg://", "postgresql+psycopg2://", 1)
 elif database_url.startswith("postgresql://"):
-    # 保持兼容
+    # Keep compatibility with plain PostgreSQL URLs.
     pass
 
 if database_url:
     config.set_main_option("sqlalchemy.url", database_url)
 
-# 使用从模型导入的 Base.metadata，支持 --autogenerate
+# Use Base.metadata from imported models for autogenerate support.
 target_metadata = Base.metadata
 
 
 def run_migrations_offline() -> None:
-    """离线模式运行迁移（不需要数据库连接）"""
+    """Run migrations in offline mode without a database connection."""
     url = config.get_main_option("sqlalchemy.url")
     context.configure(
         url=url,
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
-        # 支持枚举类型比较
+        # Enable enum comparison.
         compare_type=True,
     )
 
@@ -77,7 +78,7 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
-    """在线模式运行迁移（需要数据库连接）"""
+    """Run migrations in online mode with a database connection."""
     connectable = engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
@@ -88,7 +89,7 @@ def run_migrations_online() -> None:
         context.configure(
             connection=connection,
             target_metadata=target_metadata,
-            # 支持枚举类型比较
+            # Enable enum comparison.
             compare_type=True,
         )
 

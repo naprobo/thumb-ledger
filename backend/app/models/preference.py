@@ -1,6 +1,4 @@
-"""
-用户偏好引擎模型：Preference
-"""
+"""User preference engine models."""
 import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING, Optional
@@ -17,9 +15,9 @@ if TYPE_CHECKING:
 
 class Preference(Base):
     """
-    用户偏好计数表
+    User preference counter table.
     tag_type: 'subject' | 'category' | 'item'
-    category 字段在 tag_type='item' 时非空
+    The category field is required when tag_type is item.
     """
 
     __tablename__ = "preferences"
@@ -57,7 +55,7 @@ class Preference(Base):
         String(100),
         nullable=False,
     )
-    # tag_type='item' 时非空
+    # Required when tag_type is item.
     category: Mapped[Optional[str]] = mapped_column(
         String(50),
         nullable=True,
@@ -84,7 +82,7 @@ class Preference(Base):
 
 
 class CustomTag(Base):
-    """账本内可重命名、可隐藏的消费名称和消费地点标签。"""
+    """Custom item and location tags that can be renamed or hidden in a ledger."""
 
     __tablename__ = "custom_tags"
     __table_args__ = (
@@ -105,7 +103,7 @@ class CustomTag(Base):
     )
     # 'item' | 'location'
     tag_type: Mapped[str] = mapped_column(String(20), nullable=False)
-    # item 使用 category 名称作为作用域，location 使用空字符串
+    # Items use category name as scope; locations use an empty string.
     scope: Mapped[str] = mapped_column(String(50), default="", nullable=False)
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     is_hidden: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)

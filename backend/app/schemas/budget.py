@@ -1,6 +1,4 @@
-"""
-预算相关 Pydantic Schema
-"""
+"""Budget-related Pydantic schemas."""
 import uuid
 from datetime import datetime
 from typing import Optional

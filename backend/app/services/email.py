@@ -1,6 +1,4 @@
-"""
-邮件发送服务（aiosmtplib）
-"""
+"""Email delivery service using aiosmtplib."""
 import logging
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
@@ -14,10 +12,10 @@ logger = logging.getLogger(__name__)
 
 async def send_password_reset_email(to_email: str, reset_token: str) -> None:
     """
-    发送密码重置邮件。
+    Send a password reset email.
 
-    :param to_email: 收件人邮箱
-    :param reset_token: 明文重置令牌（用户收到后用于重置密码）
+    :param to_email: recipient email address
+    :param reset_token: plaintext reset token used by the recipient
     """
     settings = get_settings()
 
@@ -58,6 +56,6 @@ async def send_password_reset_email(to_email: str, reset_token: str) -> None:
         )
         logger.info("Password reset email sent to %s", to_email)
     except Exception as exc:
-        # 邮件发送失败不应阻断主流程，仅记录错误
+        # Email failures should not block the main password reset flow.
         logger.error("Failed to send password reset email to %s: %s", to_email, exc)
         raise

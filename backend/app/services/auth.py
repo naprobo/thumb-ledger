@@ -1,8 +1,8 @@
 """
-认证业务逻辑服务
-- 密码 hash（bcrypt, rounds=12）
-- JWT 生成与解码
-- FastAPI 依赖项：get_current_user、get_current_admin
+Authentication service helpers.
+
+Includes password hashing, JWT creation/validation, and FastAPI dependencies
+for current-user and current-admin access.
 """
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -20,13 +20,13 @@ from app.database import get_db
 from app.models.user import User
 
 # ---------------------------------------------------------------------------
-# 密码 hash 配置（bcrypt, rounds=12）
+# Password hashing configuration using bcrypt rounds=12.
 # ---------------------------------------------------------------------------
 
 _pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto", bcrypt__rounds=12)
 
 # ---------------------------------------------------------------------------
-# OAuth2 scheme（用于从 Authorization: Bearer 头提取 token）
+# OAuth2 scheme used to extract tokens from Authorization: Bearer headers.
 # ---------------------------------------------------------------------------
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
@@ -35,21 +35,21 @@ GENERIC_LOGIN_ERROR = "Invalid email or password"
 
 
 # ---------------------------------------------------------------------------
-# 密码工具
+# Password helpers
 # ---------------------------------------------------------------------------
 
 def hash_password(password: str) -> str:
-    """使用 bcrypt（rounds=12）对密码进行哈希"""
+    """Hash a password with bcrypt rounds=12."""
     return _pwd_context.hash(password)
 
 
 def verify_password(plain: str, hashed: str) -> bool:
-    """验证明文密码与哈希值是否匹配"""
+    """Return whether a plain password matches the stored hash."""
     return _pwd_context.verify(plain, hashed)
 
 
 # ---------------------------------------------------------------------------
-# JWT 工具
+# JWT helpers
 # ---------------------------------------------------------------------------
 
 def create_access_token(
@@ -58,14 +58,14 @@ def create_access_token(
     password_changed_at: Optional[datetime],
 ) -> str:
     """
-    生成 JWT access token。
+    Generate a JWT access token.
 
-    payload 字段：
+    Payload fields:
     - sub: str(user_id)
     - is_admin: bool
-    - iat: 签发时间（unix timestamp）
-    - exp: 过期时间（iat + 7天）
-    - pwd_iat: 密码最后修改时间（unix timestamp），仅当 password_changed_at 不为 None 时包含
+    - iat: issued-at time as a Unix timestamp
+    - exp: expiry time, iat plus seven days by default
+    - pwd_iat: latest password-change timestamp when present
     """
     settings = get_settings()
     now = datetime.now(tz=timezone.utc)
@@ -79,7 +79,7 @@ def create_access_token(
     }
 
     if password_changed_at is not None:
-        # 统一转换为 UTC 再取 timestamp
+        # Normalize to UTC before converting to a timestamp.
         if password_changed_at.tzinfo is None:
             password_changed_at = password_changed_at.replace(tzinfo=timezone.utc)
         payload["pwd_iat"] = int(password_changed_at.timestamp())
@@ -89,9 +89,9 @@ def create_access_token(
 
 def decode_access_token(token: str) -> dict:
     """
-    解码并验证 JWT。
+    Decode and validate a JWT.
 
-    :raises HTTPException 401: 若 token 无效或已过期
+    :raises HTTPException 401: when the token is invalid or expired
     """
     settings = get_settings()
     try:
@@ -130,7 +130,7 @@ def is_token_stale_after_password_change(
 
 
 # ---------------------------------------------------------------------------
-# FastAPI 依赖项
+# FastAPI dependencies
 # ---------------------------------------------------------------------------
 
 async def get_current_user(
@@ -138,13 +138,13 @@ async def get_current_user(
     db: AsyncSession = Depends(get_db),
 ) -> User:
     """
-    FastAPI 依赖项：从 JWT 中提取当前用户。
+    FastAPI dependency that extracts the current user from a JWT.
 
-    步骤：
-    1. 解码 token（失败抛出 401）
-    2. 查询 User（不存在抛出 401）
-    3. 检查 is_active（False 返回 403）
-    4. 检查 password_changed_at vs pwd_iat（密码已更改且 token 在更改前签发，返回 401）
+    Steps:
+    1. Decode the token, raising 401 on failure.
+    2. Load the User, raising 401 when not found.
+    3. Check is_active, returning 403 for disabled accounts.
+    4. Reject tokens issued before the latest password change.
     """
     payload = decode_access_token(token)
 
@@ -195,9 +195,9 @@ async def get_current_admin(
     current_user: User = Depends(get_current_user),
 ) -> User:
     """
-    FastAPI 依赖项：要求当前用户为管理员。
+    FastAPI dependency that requires the current user to be an administrator.
 
-    :raises HTTPException 403: 若用户不是管理员
+    :raises HTTPException 403: when the user is not an administrator
     """
     if not current_user.is_admin:
         raise HTTPException(

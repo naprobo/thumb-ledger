@@ -1,6 +1,4 @@
-"""
-账本相关模型：Ledger、LedgerMember、ShareRequest、Subject、Category
-"""
+"""Ledger-related models."""
 import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING, List, Optional
@@ -19,7 +17,7 @@ if TYPE_CHECKING:
 
 
 class Ledger(Base):
-    """账本表"""
+    """Ledger table."""
 
     __tablename__ = "ledgers"
 
@@ -151,7 +149,7 @@ class Ledger(Base):
 
 
 class LedgerMember(Base):
-    """账本成员表（共享用户）"""
+    """Ledger member table for shared users."""
 
     __tablename__ = "ledger_members"
 
@@ -191,7 +189,7 @@ class LedgerMember(Base):
 
 
 class ShareRequest(Base):
-    """账本共享申请表"""
+    """Ledger share request table."""
 
     __tablename__ = "share_requests"
 
@@ -245,7 +243,7 @@ class ShareRequest(Base):
 
 
 class Subject(Base):
-    """花费对象（Subject）表"""
+    """Spending subject table."""
 
     __tablename__ = "subjects"
 
@@ -301,7 +299,7 @@ class Subject(Base):
 
 
 class HiddenSubject(Base):
-    """当前用户在某账本中隐藏的预设花费对象。"""
+    """Preset spending subjects hidden by a user for a ledger."""
 
     __tablename__ = "hidden_subjects"
 
@@ -345,7 +343,7 @@ from app.models.transaction import TransactionSubject  # noqa: E402
 
 
 class Category(Base):
-    """账本分类表（系统默认分类 + 自定义分类）"""
+    """Ledger category table for system and custom categories."""
 
     __tablename__ = "categories"
 

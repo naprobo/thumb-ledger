@@ -1,6 +1,4 @@
-"""
-定期交易模板 API 路由
-"""
+"""Recurring transaction template API routes."""
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, status

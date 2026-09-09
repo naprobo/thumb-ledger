@@ -1,6 +1,4 @@
-"""
-交易业务规则、汇总与导出工具。
-"""
+"""Transaction business rules, summaries, and export helpers."""
 import csv
 import io
 import uuid

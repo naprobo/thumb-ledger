@@ -1,6 +1,4 @@
-"""
-预算业务规则与进度计算。
-"""
+"""Budget business rules and progress calculations."""
 import uuid
 from datetime import date, timedelta
 

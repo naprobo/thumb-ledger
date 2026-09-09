@@ -1,6 +1,4 @@
-"""
-通知相关 Pydantic Schema
-"""
+"""Notification-related Pydantic schemas."""
 import uuid
 from datetime import datetime
 from typing import Any, Optional

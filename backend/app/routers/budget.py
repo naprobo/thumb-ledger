@@ -1,6 +1,4 @@
-"""
-预算 API 路由
-"""
+"""Budget API routes."""
 import uuid
 from datetime import date
 

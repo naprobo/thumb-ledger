@@ -1,6 +1,4 @@
-"""
-FastAPI 应用入口
-"""
+"""FastAPI application entry point."""
 import logging
 import subprocess
 from contextlib import asynccontextmanager
@@ -44,7 +42,7 @@ def apply_security_headers(response) -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
-    """应用生命周期事件：启动时执行数据库迁移"""
+    """Run database migrations and start background jobs during app startup."""
     settings = get_settings()
     logger.info("Running Alembic migrations...")
     try:
@@ -77,7 +75,7 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="Thumb Ledger API",
         version="0.1.0",
-        description="Thumb Ledger 后端 API",
+        description="Thumb Ledger backend API",
         lifespan=lifespan,
     )
     app.state.limiter = auth_limiter
@@ -85,7 +83,7 @@ def create_app() -> FastAPI:
     app.add_middleware(SlowAPIMiddleware)
 
     # ----------------------------------------------------------------
-    # CORS 中间件
+    # CORS middleware
     # ----------------------------------------------------------------
     app.add_middleware(
         CORSMiddleware,
@@ -98,7 +96,7 @@ def create_app() -> FastAPI:
     app.middleware("http")(reject_unexpected_content_type)
 
     # ----------------------------------------------------------------
-    # 安全响应头中间件
+    # Security response header middleware
     # ----------------------------------------------------------------
     @app.middleware("http")
     async def add_security_headers(request: Request, call_next):
@@ -107,7 +105,7 @@ def create_app() -> FastAPI:
         return response
 
     # ----------------------------------------------------------------
-    # 全局异常处理
+    # Global exception handler
     # ----------------------------------------------------------------
     @app.exception_handler(Exception)
     async def global_exception_handler(request: Request, exc: Exception):
@@ -121,7 +119,7 @@ def create_app() -> FastAPI:
         )
 
     # ----------------------------------------------------------------
-    # 路由挂载（占位，后续任务中逐步取消注释）
+    # Router registration
     # ----------------------------------------------------------------
     from app.routers import admin, auth, budget, images, ledgers, notifications, preferences, recurring, suggestions, transactions
     app.include_router(auth.router, prefix="/api/v1")
@@ -135,7 +133,7 @@ def create_app() -> FastAPI:
     app.include_router(suggestions.router, prefix="/api/v1")
     app.include_router(admin.router, prefix="/api/v1")
 
-    # 健康检查端点
+    # Health check endpoint
     @app.get("/health", tags=["health"])
     async def health_check():
         return {"status": "ok"}

@@ -1,6 +1,4 @@
-"""
-管理员后台 API
-"""
+"""Admin-panel API routes."""
 import uuid
 
 from fastapi import APIRouter, Depends, Request, status

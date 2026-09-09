@@ -1,6 +1,4 @@
-"""
-偏好引擎响应 Schema
-"""
+"""Preference engine response schemas."""
 from datetime import datetime
 from typing import Literal
 import uuid

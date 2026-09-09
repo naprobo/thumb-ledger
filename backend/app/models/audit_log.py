@@ -1,6 +1,7 @@
 """
-审计日志模型：AuditLog
-仅追加（INSERT-only），不提供 UPDATE/DELETE 路径
+Audit log model.
+
+Audit logs are insert-only and do not expose update/delete paths.
 """
 import uuid
 from datetime import datetime
@@ -17,10 +18,11 @@ if TYPE_CHECKING:
 
 class AuditLog(Base):
     """
-    审计日志表
-    - 不设 updated_at
-    - 应用层不暴露 UPDATE/DELETE 接口
-    - occurred_at 使用数据库服务端默认值
+    Audit log table.
+
+    - No updated_at field.
+    - No application-level update/delete API.
+    - occurred_at uses the database server default.
     """
 
     __tablename__ = "audit_logs"
@@ -44,14 +46,13 @@ class AuditLog(Base):
         server_default=func.now(),
         nullable=False,
     )
-    # IPv4 或 IPv6 地址（最长 45 字符）
+    # IPv4 or IPv6 address, up to 45 characters.
     source_ip: Mapped[Optional[str]] = mapped_column(
         String(45),
         nullable=True,
     )
-    # 额外元数据（JSON）
-    # 注意：使用 extra_data 作为 Python 属性名，数据库列名仍为 metadata
-    # （因为 SQLAlchemy DeclarativeBase 保留了 'metadata' 属性名）
+    # Extra JSON metadata. Use extra_data as the Python attribute because
+    # SQLAlchemy DeclarativeBase reserves the metadata attribute name.
     extra_data: Mapped[Optional[Dict[str, Any]]] = mapped_column(
         "metadata",
         JSON,

@@ -4,8 +4,8 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 FROM base AS dev
-# 开发阶段：代码通过 volume 挂载，无需复制
-# 启动命令由 docker-compose.dev.yml 指定
+# Development mounts source code through volumes.
+# The startup command is defined by docker-compose.dev.yml.
 EXPOSE 8000
 
 FROM base AS prod

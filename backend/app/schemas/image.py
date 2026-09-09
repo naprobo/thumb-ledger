@@ -1,6 +1,4 @@
-"""
-交易图片附件 Schema
-"""
+"""Transaction image attachment schemas."""
 import uuid
 from datetime import datetime
 

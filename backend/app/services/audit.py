@@ -1,6 +1,4 @@
-"""
-审计日志写入服务
-"""
+"""Audit log writing service."""
 import uuid
 from typing import Optional
 
@@ -8,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.audit_log import AuditLog
 
-# 事件类型常量
+# Event type constants.
 LOGIN_SUCCESS = "LOGIN_SUCCESS"
 LOGIN_FAILED = "LOGIN_FAILED"
 REGISTER = "REGISTER"
@@ -29,13 +27,13 @@ async def write_audit_log(
     metadata: Optional[dict] = None,
 ) -> None:
     """
-    写入审计日志记录。
+    Write an audit log entry.
 
-    :param db: AsyncSession 数据库会话
-    :param event_type: 事件类型（使用上方常量）
-    :param user_id: 关联用户 ID（可为 None，如未认证的登录失败）
-    :param source_ip: 请求来源 IP
-    :param metadata: 额外元数据（JSON）
+    :param db: AsyncSession database session
+    :param event_type: event type constant
+    :param user_id: related user ID, or None for unauthenticated failures
+    :param source_ip: request source IP
+    :param metadata: extra JSON metadata
     """
     log = AuditLog(
         event_type=event_type,
@@ -44,5 +42,5 @@ async def write_audit_log(
         extra_data=metadata,
     )
     db.add(log)
-    # 注意：不在此处 commit，由调用方的 session 统一提交
+    # Do not commit here; callers commit through their own session boundary.
     await db.flush()

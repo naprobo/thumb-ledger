@@ -1,7 +1,7 @@
 import axios, { type AxiosInstance, type InternalAxiosRequestConfig, type AxiosError } from 'axios'
 import router from '@/router'
 
-// 创建 axios 实例
+// Create the shared axios instance.
 export const apiClient: AxiosInstance = axios.create({
   baseURL: '/api/v1',
   timeout: 15000,
@@ -10,7 +10,7 @@ export const apiClient: AxiosInstance = axios.create({
   },
 })
 
-// 请求拦截器：注入 Authorization header
+// Request interceptor: inject the Authorization header.
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     const token = localStorage.getItem('access_token')
@@ -22,7 +22,7 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error),
 )
 
-// 响应拦截器：401 表示登录态失效；403 可能是业务权限拒绝，交给页面处理。
+// Response interceptor: 401 means the session is invalid; pages handle business-level 403 errors.
 apiClient.interceptors.response.use(
   (response) => response,
   (error: AxiosError) => {

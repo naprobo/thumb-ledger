@@ -1,6 +1,4 @@
-"""
-管理员后台 Schema
-"""
+"""Admin-panel Pydantic schemas."""
 import uuid
 from datetime import datetime
 from typing import Optional

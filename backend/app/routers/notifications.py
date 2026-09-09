@@ -1,6 +1,4 @@
-"""
-站内通知 API
-"""
+"""In-app notification API routes."""
 import uuid
 from datetime import datetime, timezone
 

@@ -1,6 +1,4 @@
-"""
-用户建议 API
-"""
+"""User suggestion API routes."""
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, status

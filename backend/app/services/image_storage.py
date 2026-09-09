@@ -1,6 +1,4 @@
-"""
-交易图片附件校验与存储。
-"""
+"""Transaction image attachment validation and storage."""
 import uuid
 from pathlib import Path
 from typing import Protocol

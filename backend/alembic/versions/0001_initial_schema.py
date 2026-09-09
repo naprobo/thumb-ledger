@@ -173,7 +173,7 @@ def upgrade() -> None:
     op.create_index("ix_subjects_ledger_id", "subjects", ["ledger_id"])
 
     # ------------------------------------------------------------------
-    # recurring_transactions（必须先于 transactions 创建，因为 transactions 引用它）
+    # recurring_transactions must be created before transactions because transactions reference it.
     # ------------------------------------------------------------------
     op.create_table(
         "recurring_transactions",
@@ -268,7 +268,7 @@ def upgrade() -> None:
     op.create_index("ix_transaction_items_transaction_id", "transaction_items", ["transaction_id"])
 
     # ------------------------------------------------------------------
-    # transaction_subjects（多对多关联）
+    # transaction_subjects many-to-many association table.
     # ------------------------------------------------------------------
     op.create_table(
         "transaction_subjects",
@@ -396,7 +396,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    # 按依赖顺序反向 DROP
+    # Drop tables in reverse dependency order.
     op.drop_table("audit_logs")
     op.drop_table("preferences")
     op.drop_table("budget_categories")

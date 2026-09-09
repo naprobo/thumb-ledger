@@ -1,6 +1,7 @@
 """
-模型包入口
-导出所有 SQLAlchemy ORM 模型与 Base，供 Alembic env.py 使用
+Model package entry point.
+
+Exports all SQLAlchemy ORM models and Base for Alembic env.py.
 """
 
 from app.models.base import Base, TimestampMixin  # noqa: F401
