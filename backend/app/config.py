@@ -1,6 +1,5 @@
 """
-应用配置模块
-使用 pydantic-settings 从环境变量读取配置
+Application configuration loaded from environment variables by pydantic-settings.
 """
 from functools import lru_cache
 from typing import List
@@ -17,22 +16,22 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    # 数据库
+    # Database
     database_url: str = "postgresql+asyncpg://dev:dev@db:5432/bookkeeping_dev"
 
-    # 安全
+    # Security
     secret_key: str = "change-me-to-a-strong-random-secret-key"
     algorithm: str = "HS256"
     access_token_expire_days: int = 7
 
-    # 邮件
+    # Email
     smtp_host: str = "mailpit"
     smtp_port: int = 1025
     smtp_user: str = ""
     smtp_password: str = ""
     smtp_from: str = "noreply@bookkeeping.local"
 
-    # 对象存储
+    # Object storage
     storage_backend: str = "local"
     local_storage_path: str = "/app/storage/images"
     s3_endpoint_url: str = "http://objstore:9000"
@@ -40,7 +39,7 @@ class Settings(BaseSettings):
     s3_access_key: str = "minioadmin"
     s3_secret_key: str = "minioadmin"
 
-    # PostgreSQL（供 docker-compose 使用）
+    # PostgreSQL values used by Docker Compose
     postgres_db: str = "bookkeeping_dev"
     postgres_user: str = "dev"
     postgres_password: str = "dev"
@@ -49,11 +48,11 @@ class Settings(BaseSettings):
     minio_root_user: str = "minioadmin"
     minio_root_password: str = "minioadmin"
 
-    # 应用
+    # Application
     app_env: str = "development"
     allowed_origins: str = "http://localhost:5173,http://localhost:8025"
 
-    # 密码重置令牌过期时间（分钟）
+    # Password reset token lifetime in minutes
     password_reset_token_expire_minutes: int = 30
 
     @field_validator("allowed_origins", mode="before")
@@ -62,11 +61,11 @@ class Settings(BaseSettings):
         return v
 
     def get_allowed_origins_list(self) -> List[str]:
-        """返回解析后的 CORS 允许来源列表"""
+        """Return the parsed list of allowed CORS origins."""
         return [origin.strip() for origin in self.allowed_origins.split(",") if origin.strip()]
 
 
 @lru_cache
 def get_settings() -> Settings:
-    """获取应用配置（使用 lru_cache 确保单例）"""
+    """Return the cached application settings singleton."""
     return Settings()

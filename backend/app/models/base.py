@@ -1,6 +1,4 @@
-"""
-SQLAlchemy 声明基类与公共 Mixin
-"""
+"""SQLAlchemy declarative base and shared mixins."""
 from datetime import datetime
 
 from sqlalchemy import DateTime, func
@@ -8,12 +6,12 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
 class Base(DeclarativeBase):
-    """所有 ORM 模型的声明基类"""
+    """Declarative base for all ORM models."""
     pass
 
 
 class TimestampMixin:
-    """提供 created_at / updated_at 时间戳字段的 Mixin"""
+    """Mixin that provides created_at and updated_at timestamp fields."""
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

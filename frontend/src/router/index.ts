@@ -118,7 +118,7 @@ const router = createRouter({
   ],
 })
 
-// 路由守卫：未登录重定向到登录页
+// Route guard: redirect unauthenticated users to login.
 router.beforeEach(async (to, _from, next) => {
   const authStore = useAuthStore()
   const requiresAuth = to.meta.requiresAuth !== false

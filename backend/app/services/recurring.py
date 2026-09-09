@@ -1,6 +1,4 @@
-"""
-定期交易模板与调度生成逻辑。
-"""
+"""Recurring transaction template and scheduler logic."""
 import calendar
 import logging
 from datetime import date, datetime, timedelta, timezone

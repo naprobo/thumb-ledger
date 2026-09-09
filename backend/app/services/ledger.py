@@ -1,6 +1,4 @@
-"""
-账本业务规则与权限工具。
-"""
+"""Ledger business rules and permission helpers."""
 import uuid
 from datetime import datetime, timezone
 

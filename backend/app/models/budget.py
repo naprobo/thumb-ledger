@@ -1,6 +1,4 @@
-"""
-预算相关模型：Budget、BudgetCategory
-"""
+"""Budget-related models: Budget and BudgetCategory."""
 import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING, List, Optional
@@ -15,7 +13,7 @@ if TYPE_CHECKING:
 
 
 class Budget(Base):
-    """账本预算配置表（每个账本最多一条，与 ledger_id 唯一绑定）"""
+    """Ledger budget configuration table, one active row per ledger."""
 
     __tablename__ = "budgets"
 
@@ -67,7 +65,7 @@ class Budget(Base):
 
 
 class BudgetCategory(Base):
-    """预算分类细分表"""
+    """Budget category breakdown table."""
 
     __tablename__ = "budget_categories"
 

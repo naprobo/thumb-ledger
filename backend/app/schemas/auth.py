@@ -1,6 +1,4 @@
-"""
-认证相关 Pydantic v2 Schema
-"""
+"""Authentication-related Pydantic v2 schemas."""
 import uuid
 from datetime import datetime
 

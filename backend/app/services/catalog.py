@@ -1,6 +1,4 @@
-"""
-默认分类与商品建议 catalog。
-"""
+"""Default category and item suggestion catalog."""
 
 DEFAULT_SUBJECTS = [
     "subject.self",

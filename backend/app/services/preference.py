@@ -1,6 +1,4 @@
-"""
-偏好引擎服务。
-"""
+"""Preference engine service."""
 import uuid
 from datetime import datetime, timezone
 

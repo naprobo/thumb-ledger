@@ -6,7 +6,7 @@ import router from './router'
 import { i18n, getInitialLocale, setLocale } from './i18n'
 import { createAppVuetify } from './plugins/vuetify'
 
-// 创建并挂载应用
+// Create and mount the Vue app.
 const app = createApp(App)
 const vuetify = createAppVuetify()
 

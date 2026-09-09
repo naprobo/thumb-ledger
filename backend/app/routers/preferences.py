@@ -1,6 +1,4 @@
-"""
-偏好引擎 API 路由
-"""
+"""Preference engine API routes."""
 import uuid
 
 from fastapi import APIRouter, Depends, Query

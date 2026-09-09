@@ -1,69 +1,57 @@
 # Thumb Ledger
 
-生产环境 Cloudflare Tunnel 使用 token 方式，不使用 `cloudflared/config.yml` 或 `credentials.json`。
+Thumb Ledger is a mobile-first bookkeeping web app for fast daily expense tracking. It is designed around one-handed phone use: record an amount with a custom numeric keypad, then step through simple tag screens for category, item name, location, spending subject, and necessity.
 
-服务器上不要执行：
+## What You Can Do
 
-```bash
-sudo cloudflared service install <token>
-```
+- Create multiple ledgers for personal, family, travel, or project spending.
+- Record expenses quickly with a touch-friendly wizard instead of the system keyboard.
+- Track categories, item names, spending locations, spending subjects, and optional necessity labels.
+- Use one currency per ledger to keep each book simple and predictable.
+- Review monthly totals, category breakdowns, and budget progress.
+- Configure recurring expenses such as rent, utilities, subscriptions, or loan payments.
+- Share a ledger with other users as read-only or writable members.
+- Receive in-app notifications for share requests, approvals, and shared-ledger activity.
+- Submit product suggestions and optionally make them public for votes.
+- Use the app in English, Simplified Chinese, or Japanese.
+- Add the app to a phone home screen as a PWA.
 
-先清理旧 systemd 版 cloudflared：
+## Quick Start
 
-```bash
-sudo cloudflared service uninstall || true
-sudo systemctl disable --now cloudflared || true
-sudo systemctl daemon-reload
-sudo systemctl status cloudflared || true
-```
+### Requirements
 
-在 `.env.prod` 中填写：
+- Docker Desktop or Docker Engine
+- Git
 
-```env
-TUNNEL_TOKEN=<Cloudflare 给你的完整 token>
-```
-
-Cloudflare Zero Trust 控制台里的 Public Hostname：
-
-```text
-Hostname: ledger.neuronspark.studio
-Service: http://nginx:80
-```
-
-## Release 分支发布方式
-
-`release` 分支提交已经编译好的 `frontend/dist`。OCI 服务器不编译前端，只读取 `git pull` 后的静态文件并用 nginx 提供服务。
-
-本地或 CI 更新前端后，在提交 release 分支前执行：
+### Run Locally
 
 ```bash
-cd frontend
-npm ci
-npm run build
-cd ..
-git add frontend/dist
+cp .env.example .env
+docker compose -f docker-compose.dev.yml up --build
 ```
 
-如果本地 Node/npm 的可选依赖在 Windows 上异常，可以用 Docker 在本机生成同样的 `dist`：
+Open:
 
-```bash
-docker run --rm -v "${PWD}:/app" -w /app/frontend node:22-alpine sh -lc "npm ci && npm run build"
-git add frontend/dist
-```
+| Service | URL |
+| --- | --- |
+| App | http://localhost:5173 |
+| API docs | http://localhost:8000/docs |
+| Mail preview | http://localhost:8025 |
 
-服务器部署：
+The default `.env.example` values are intended for local development only.
 
-```bash
-git pull --ff-only
-./deploy-app.sh
-```
+## Production Notes
 
-`deploy-app.sh` 只构建 `backend` 镜像，并重新应用 `backend` 与 `frontend` 容器；`frontend` 容器直接挂载 `./frontend/dist`，不会执行 `npm ci` 或 `npm run build`。脚本随后会显式重启外层 `nginx`，因为 `frontend` 容器重建后 Docker 内部 IP 可能变化。
+Production deployment uses Docker Compose with:
 
-首次启动：
+- FastAPI backend
+- PostgreSQL database
+- nginx reverse proxy
+- prebuilt frontend static files
+- optional Cloudflare Zero Trust Tunnel
 
-```bash
-docker compose -f docker-compose.prod.yml build backend
-docker compose -f docker-compose.prod.yml up -d
-docker compose -f docker-compose.prod.yml logs -f cloudflared
-```
+See [DEV.md](DEV.md) for developer setup, testing, database migrations, and release/deployment details.
+
+## Project Status
+
+Thumb Ledger is under active development. The current build focuses on a practical first version for everyday mobile expense recording and shared household bookkeeping.

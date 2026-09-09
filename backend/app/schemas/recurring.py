@@ -1,6 +1,4 @@
-"""
-定期交易 Schema
-"""
+"""Recurring transaction schemas."""
 import uuid
 from datetime import date, datetime
 from typing import Literal, Optional

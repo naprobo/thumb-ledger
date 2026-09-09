@@ -1,6 +1,4 @@
-"""
-交易相关 Pydantic Schema
-"""
+"""Transaction-related Pydantic schemas."""
 import uuid
 from datetime import date, datetime
 from typing import Literal, Optional

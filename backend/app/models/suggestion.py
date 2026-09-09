@@ -1,6 +1,4 @@
-"""
-用户建议与投票模型
-"""
+"""User suggestion and vote models."""
 import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING, List
@@ -15,7 +13,7 @@ if TYPE_CHECKING:
 
 
 class Suggestion(Base):
-    """用户提交的建议。"""
+    """A suggestion submitted by a user."""
 
     __tablename__ = "suggestions"
 
@@ -46,7 +44,7 @@ class Suggestion(Base):
 
 
 class SuggestionVote(Base):
-    """公开建议的支持/反对投票。"""
+    """A support or opposition vote for a public suggestion."""
 
     __tablename__ = "suggestion_votes"
     __table_args__ = (UniqueConstraint("suggestion_id", "user_id", name="uq_suggestion_vote_user"),)

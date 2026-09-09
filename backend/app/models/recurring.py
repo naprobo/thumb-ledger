@@ -1,6 +1,4 @@
-"""
-定期交易模型：RecurringTransaction
-"""
+"""Recurring transaction model."""
 import uuid
 from datetime import date, datetime
 from typing import TYPE_CHECKING, Any, Dict, List, Optional
@@ -17,7 +15,7 @@ if TYPE_CHECKING:
 
 
 class RecurringTransaction(Base):
-    """定期交易模板表"""
+    """Recurring transaction template table."""
 
     __tablename__ = "recurring_transactions"
 
@@ -49,7 +47,7 @@ class RecurringTransaction(Base):
         default=True,
         nullable=False,
     )
-    # JSONB：存储交易模板快照
+    # JSONB snapshot of the transaction template.
     template_data: Mapped[Optional[Dict[str, Any]]] = mapped_column(
         JSON,
         nullable=True,
