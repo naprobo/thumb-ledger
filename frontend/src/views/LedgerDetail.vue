@@ -196,7 +196,7 @@ const showWizard = ref(false)
 const isInitialLoading = ref(true)
 const selectedMonth = ref(startOfMonth(new Date()))
 const monthSummaryPanel = ref<number | undefined>(0)
-const pageSize = 1000
+const pageSize = 50 // Backend caps page_size at 50.
 const budget = ref<Budget | null>(null)
 const transactionList = ref<TransactionListResponse>({
   items: [],
@@ -290,13 +290,28 @@ onMounted(async () => {
 })
 
 async function loadTransactions() {
-  transactionList.value = await listTransactions(
-    ledgerId.value,
-    1,
-    pageSize,
-    monthRange.value.startDate,
-    monthRange.value.endDate,
+  const { startDate, endDate } = monthRange.value
+  const fetchPage = (page: number) => listTransactions(ledgerId.value, page, pageSize, startDate, endDate)
+
+  const firstPage = await fetchPage(1)
+  const pageCount = Math.ceil(firstPage.total / firstPage.page_size)
+  const otherPages = await Promise.all(
+    Array.from({ length: Math.max(0, pageCount - 1) }, (_, index) => fetchPage(index + 2)),
   )
+  // The user may have switched months while the pages were loading.
+  if (startDate !== monthRange.value.startDate) return
+
+  // Records can shift between pages if someone else edits the ledger mid-load, so dedupe by id.
+  const transactions = new Map<string, Transaction>()
+  for (const page of [firstPage, ...otherPages]) {
+    for (const transaction of page.items) transactions.set(transaction.id, transaction)
+  }
+  const items = [...transactions.values()]
+  const totalAmounts: Record<string, number> = {}
+  for (const { currency_code, amount } of items) {
+    totalAmounts[currency_code] = (totalAmounts[currency_code] || 0) + amount
+  }
+  transactionList.value = { ...firstPage, items, page_total_amounts: totalAmounts }
 }
 
 async function loadBudget() {
