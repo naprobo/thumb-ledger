@@ -1,10 +1,10 @@
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { createRouter, createWebHistory } from 'vue-router'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getBudget } from '@/api/budget'
-import { listTransactions } from '@/api/transactions'
+import { listTransactions, type Transaction } from '@/api/transactions'
 import LedgerDetail from '@/views/LedgerDetail.vue'
 
 const mockLedgerDisplay = vi.hoisted(() => ({
@@ -151,6 +151,31 @@ function makeRouter() {
   })
 }
 
+function makeTransactions(count: number, amount: number, currencyFor = (_index: number) => 'JPY'): Transaction[] {
+  // Newest first, like the backend: the last record is the start of the month.
+  return Array.from({ length: count }, (_, index) => ({
+    id: `bulk-${amount}-${index}`,
+    ledger_id: 'ledger-1',
+    entry_mode_snapshot: 'receipt',
+    amount,
+    currency_code: currencyFor(index),
+    transaction_date: index === count - 1 ? '2026-12-02' : '2026-12-20',
+    necessity: 'essential',
+    note: null,
+    location_name: null,
+    items: [],
+    transaction_subjects: [],
+  }))
+}
+
+function pageOf(transactions: Transaction[], page: number) {
+  // Mirrors the backend: never more than 50 records, totals cover the page only.
+  const items = transactions.slice((page - 1) * 50, page * 50)
+  const totals: Record<string, number> = {}
+  for (const item of items) totals[item.currency_code] = (totals[item.currency_code] || 0) + item.amount
+  return { items, page, page_size: 50, total: transactions.length, page_total_amounts: totals }
+}
+
 function mountLedgerDetail(router: ReturnType<typeof makeRouter>) {
   return mount(LedgerDetail, { global: { plugins: [router] } })
 }
@@ -208,7 +233,7 @@ describe('LedgerDetail', () => {
     expect(listTransactions).toHaveBeenCalledWith(
       'ledger-1',
       1,
-      1000,
+      50,
       expect.stringMatching(/^\d{4}-\d{2}-01$/),
       expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
     )
@@ -217,6 +242,61 @@ describe('LedgerDetail', () => {
     await wrapper.findAll('.month-nav button')[0].trigger('click')
     await vi.waitFor(() => expect(getBudget).toHaveBeenCalledTimes(2))
     expect(vi.mocked(getBudget).mock.calls[1][1]).toMatch(/^\d{4}-\d{2}-01$/)
+  })
+
+  it('loads every page so the start of a long month is shown and totalled', async () => {
+    const transactions = makeTransactions(120, 100, (index) => (index === 119 ? 'USD' : 'JPY'))
+    for (let call = 0; call < 3; call += 1) {
+      vi.mocked(listTransactions).mockImplementationOnce(async (_id, page = 1) => pageOf(transactions, page))
+    }
+    const router = makeRouter()
+    router.push('/ledgers/ledger-1')
+    await router.isReady()
+
+    const wrapper = mountLedgerDetail(router)
+    await vi.waitFor(() => expect(wrapper.findAll('.transaction-list li')).toHaveLength(120))
+
+    expect(vi.mocked(listTransactions).mock.calls.map((call) => call[1])).toEqual([1, 2, 3])
+    expect(wrapper.findAll('.day-group header strong').map((date) => date.text())).toEqual(['2026-12-20', '2026-12-02'])
+    expect(wrapper.find('.month-total-values').text()).toContain('¥11,900')
+    expect(wrapper.findAll('.month-total-values strong')).toHaveLength(2)
+  })
+
+  it('counts a record once when it shifts onto the next page during loading', async () => {
+    const transactions = makeTransactions(51, 100)
+    vi.mocked(listTransactions)
+      .mockImplementationOnce(async () => pageOf(transactions, 1))
+      .mockImplementationOnce(async () => ({ ...pageOf(transactions, 2), items: transactions.slice(49) }))
+    const router = makeRouter()
+    router.push('/ledgers/ledger-1')
+    await router.isReady()
+
+    const wrapper = mountLedgerDetail(router)
+    await vi.waitFor(() => expect(wrapper.findAll('.transaction-list li')).toHaveLength(51))
+
+    expect(wrapper.find('.month-total-values').text()).toBe('¥5,100')
+  })
+
+  it('ignores a slow month that finishes after the user switched away', async () => {
+    const router = makeRouter()
+    router.push('/ledgers/ledger-1')
+    await router.isReady()
+    const wrapper = mountLedgerDetail(router)
+    await vi.waitFor(() => expect(wrapper.findAll('.transaction-list li')).toHaveLength(3))
+
+    let finishSlowMonth = () => {}
+    vi.mocked(listTransactions)
+      .mockImplementationOnce(
+        () => new Promise((resolve) => { finishSlowMonth = () => resolve(pageOf(makeTransactions(1, 999), 1)) }),
+      )
+      .mockImplementationOnce(async () => pageOf(makeTransactions(2, 100), 1))
+    await wrapper.findAll('.month-nav button')[0].trigger('click')
+    await wrapper.findAll('.month-nav button')[0].trigger('click')
+    await vi.waitFor(() => expect(wrapper.find('.month-total-values').text()).toBe('¥200'))
+
+    finishSlowMonth()
+    await flushPromises()
+    expect(wrapper.find('.month-total-values').text()).toBe('¥200')
   })
 
   it('hides ledger chrome and transaction history while recording a transaction', async () => {
